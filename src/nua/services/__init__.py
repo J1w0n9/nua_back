@@ -1,5 +1,6 @@
-from nua.services import plays
+from nua.services import plays, reports
 
 __all__ = [
-    'plays'
+    'plays',
+    'reports'
 ]
