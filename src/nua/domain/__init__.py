@@ -1,4 +1,4 @@
-from nua.domain import metrics, plays, reports
+from nua.domain import metrics, plays, report_text, reports
 from nua.domain.exceptions import DomainException
 from nua.domain.plays import (
     Attempt,
@@ -27,5 +27,6 @@ __all__ = [
 
     'metrics',
     'plays',
+    'report_text',
     'reports'
 ]
