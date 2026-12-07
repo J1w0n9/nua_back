@@ -1,9 +1,11 @@
 from ..plays import GameNotFoundException
 from .base import GameModule
+from .mart import MartModule, MartStep
 from .repairman import RepairmanModule
 
 GAME_MODULES: list[GameModule] = [
-    RepairmanModule()
+    RepairmanModule(),
+    MartModule()
 ]
 
 
@@ -18,6 +20,7 @@ def get_game_module(game: str) -> GameModule:
 __all__ = [
     'GAME_MODULES',
     'GameModule',
+    'MartStep',
 
     'get_game_module'
 ]
