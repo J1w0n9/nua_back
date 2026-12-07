@@ -1,4 +1,4 @@
-from nua.domain import plays
+from nua.domain import metrics, plays, reports
 from nua.domain.exceptions import DomainException
 from nua.domain.plays import (
     Attempt,
@@ -9,6 +9,7 @@ from nua.domain.plays import (
     PlaySession,
     StageDefinition
 )
+from nua.domain.reports import GameOverview, GameReport
 
 __all__ = [
     'DomainException',
@@ -21,5 +22,10 @@ __all__ = [
     'PlaySession',
     'StageDefinition',
 
-    'plays'
+    'GameOverview',
+    'GameReport',
+
+    'metrics',
+    'plays',
+    'reports'
 ]
