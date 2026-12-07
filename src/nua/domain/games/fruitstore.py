@@ -207,7 +207,11 @@ class FruitstoreModule(GameModule):
         return '주문을 한 번에 맞춤'
 
     def struggle_comment(self, problem: list[Attempt]) -> str:
-        wrong = next(attempt for attempt in problem if not attempt.correct)
+        wrong = next((attempt for attempt in problem if not attempt.correct), None)
+
+        if wrong is None:
+            return '다시 시도함'
+
         error = _detail(wrong).error
 
         if error > 0:

@@ -92,3 +92,30 @@ def test_cause_names_the_item_and_direction():
     assert report.cause.startswith('조개 묶음을 담을 때 하나씩 더 넣는 경우가 많았습니다.')
     assert '기수 원리(' in report.cause
     assert report.activities == report_text.Ability.MATH.activities[:2]
+
+
+def stage_comment(sessions):
+    return games.get_game_module('fruitstore').build_report(sessions, GENERATED_AT).stages[0].comment
+
+
+def test_perfect_clear_then_failed_replay_does_not_crash():
+    perfect = play(G, '1', [order(1, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])])
+    failed = play(
+        G,
+        '1',
+        [order(1, False, SMALL, [('shell', 3), ('pufferfish', 1), ('clownfish', 1)])],
+        cleared=False,
+        start_minute=5
+    )
+
+    assert stage_comment([perfect, failed]) == '1개 더 담았음'
+
+
+def test_correct_attempt_without_a_wrong_one_gets_a_neutral_comment():
+    session = play(G, '1', [order(2, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])])
+
+    assert stage_comment([session]) == '다시 시도함'
+
+
+def test_cleared_stage_without_attempts_has_no_comment():
+    assert stage_comment([play(G, '1', [])]) == ''

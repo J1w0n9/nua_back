@@ -104,3 +104,16 @@ def test_comments_cause_and_activities():
     assert rows['두부'].comment == '조립 단계에서 다시 시도함'
     assert report.cause.startswith('상품표 글자를 조립할 때 ㅗ↔ㅜ 글자를 서로 바꿔 넣는 경우가 많았습니다.')
     assert report.activities == report_text.Ability.LANGUAGE.activities[:2]
+
+
+def test_tie_prefers_the_struggled_step_over_a_first_try_step():
+    session = play(G, '우유', [meaning(1, True, '우유'), sound(2, True, '우유')])
+    report = games.get_game_module('mart').build_report([session], GENERATED_AT)
+
+    assert report.stages[0].comment == '소리 단계에서 다시 시도함'
+
+
+def test_cleared_stage_without_attempts_has_no_comment():
+    report = games.get_game_module('mart').build_report([play(G, '우유', [])], GENERATED_AT)
+
+    assert report.stages[0].comment == ''

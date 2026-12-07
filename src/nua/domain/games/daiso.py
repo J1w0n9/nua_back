@@ -119,6 +119,11 @@ class DaisoModule(GameModule):
         return '바로 맞는 물건을 고름'
 
     def struggle_comment(self, problem: list[Attempt]) -> str:
-        name = _item(next(attempt for attempt in problem if not attempt.correct)).name
+        wrong = next((attempt for attempt in problem if not attempt.correct), None)
+
+        if wrong is None:
+            return '다시 시도함'
+
+        name = _item(wrong).name
 
         return f'{name}{object_particle(name)} 먼저 골랐음'

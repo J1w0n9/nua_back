@@ -134,10 +134,13 @@ class GameModule(ABC):
 
         problems = all_problems(sessions)
 
+        if not problems:
+            return ''
+
         if all(is_first_try(problem) for problem in problems):
             return self.perfect_comment()
 
-        return self.struggle_comment(max(problems, key=len))
+        return self.struggle_comment(max((problem for problem in problems if not is_first_try(problem)), key=len))
 
     def build_corners(self, by_stage: dict[str, list[PlaySession]]) -> list[CornerProgress] | None:
         return None

@@ -49,3 +49,24 @@ def test_cause_and_activities():
 
     assert report.cause.startswith("'물이 샌다'는 점을 놓치고 양말을 고른 경우가 있었습니다.")
     assert report.activities == report_text.Ability.CLASSIFY.activities[:2]
+
+
+def stage_comment(sessions):
+    return games.get_game_module('daiso').build_report(sessions, GENERATED_AT).stages[0].comment
+
+
+def test_perfect_clear_then_failed_replay_does_not_crash():
+    perfect = play(G, STAGE, [attempt('request', 1, True, item='bucket')])
+    failed = play(G, STAGE, [attempt('request', 1, False, item='sock')], cleared=False, start_minute=5)
+
+    assert stage_comment([perfect, failed]) == '양말을 먼저 골랐음'
+
+
+def test_correct_attempt_without_a_wrong_one_gets_a_neutral_comment():
+    session = play(G, STAGE, [attempt('request', 2, True, item='bucket')])
+
+    assert stage_comment([session]) == '다시 시도함'
+
+
+def test_cleared_stage_without_attempts_has_no_comment():
+    assert stage_comment([play(G, STAGE, [])]) == ''
