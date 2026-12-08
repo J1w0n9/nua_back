@@ -10,4 +10,4 @@ def test_duration_seconds_is_end_minus_start():
 
 
 def test_game_id_values_match_frontend_ids():
-    assert [game.value for game in GameId] == ['repairman', 'mart', 'fruitstore', 'daiso']
+    assert [game.value for game in GameId] == ['repairman', 'mart', 'fruitstore']

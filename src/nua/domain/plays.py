@@ -17,7 +17,6 @@ class GameId(StrEnum):
     REPAIRMAN = 'repairman'
     MART = 'mart'
     FRUITSTORE = 'fruitstore'
-    DAISO = 'daiso'
 
 
 @dataclass(frozen=True)

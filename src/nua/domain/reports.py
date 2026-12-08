@@ -164,27 +164,7 @@ class FruitstoreStuck:
     game: str = GameId.FRUITSTORE.value
 
 
-@dataclass(frozen=True)
-class PropertyCount:
-    property: str
-    count: int
-
-
-@dataclass(frozen=True)
-class WrongItem:
-    stage_key: str
-    item: str
-    count: int
-
-
-@dataclass(frozen=True)
-class DaisoStuck:
-    missed_properties: list[PropertyCount] = field(default_factory=list)
-    wrong_items: list[WrongItem] = field(default_factory=list)
-    game: str = GameId.DAISO.value
-
-
-type StuckData = RepairmanStuck | MartStuck | FruitstoreStuck | DaisoStuck
+type StuckData = RepairmanStuck | MartStuck | FruitstoreStuck
 
 
 @dataclass(frozen=True)

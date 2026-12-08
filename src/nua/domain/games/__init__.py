@@ -1,6 +1,5 @@
 from ..plays import GameNotFoundException
 from .base import GameModule
-from .daiso import DaisoModule
 from .fruitstore import FruitstoreModule, ItemKind
 from .mart import MartModule, MartStep
 from .repairman import RepairmanModule
@@ -8,8 +7,7 @@ from .repairman import RepairmanModule
 GAME_MODULES: list[GameModule] = [
     RepairmanModule(),
     MartModule(),
-    FruitstoreModule(),
-    DaisoModule()
+    FruitstoreModule()
 ]
 
 
