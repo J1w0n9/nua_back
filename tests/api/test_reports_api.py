@@ -29,7 +29,7 @@ async def test_game_report_reflects_saved_play(client: AsyncClient, device_heade
 
     assert response.status_code == 200
     report = response.json()
-    assert report['summary']['progress'] == {'cleared': 1, 'total': 4}
+    assert report['summary']['progress'] == {'cleared': 1, 'total': 5}
     assert report['summary']['total_play_seconds'] == 120
     assert report['stages'][0]['result'] == 'cleared'
     assert report['stages'][0]['comment'] == '1개 더 담았음'
