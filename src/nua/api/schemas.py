@@ -41,10 +41,6 @@ class FruitstoreDetailIn(BaseModel):
     delivered_bundles: list[BundleIn]
 
 
-class DaisoDetailIn(BaseModel):
-    item: str = Field(min_length=1)
-
-
 class AttemptIn(BaseModel):
     problem_key: str = Field(min_length=1, max_length=64)
     attempt_no: int = Field(ge=1)
@@ -61,10 +57,6 @@ class MartAttemptIn(AttemptIn):
 
 class FruitstoreAttemptIn(AttemptIn):
     detail: FruitstoreDetailIn
-
-
-class DaisoAttemptIn(AttemptIn):
-    detail: DaisoDetailIn
 
 
 class PlayIn(BaseModel):
@@ -90,14 +82,9 @@ class FruitstorePlayIn(PlayIn):
     attempts: list[FruitstoreAttemptIn]
 
 
-class DaisoPlayIn(PlayIn):
-    game: Literal['daiso']
-    attempts: list[DaisoAttemptIn]
-
-
 # A plain alias rather than a `type` statement, because FastAPI must see the Annotated body directly.
 PlayRequest = Annotated[
-    RepairmanPlayIn | MartPlayIn | FruitstorePlayIn | DaisoPlayIn,
+    RepairmanPlayIn | MartPlayIn | FruitstorePlayIn,
     Field(discriminator='game')
 ]
 
@@ -106,7 +93,7 @@ class PlayCreatedResponse(BaseModel):
     session_id: UUID
 
 
-def play_to_domain(play: RepairmanPlayIn | MartPlayIn | FruitstorePlayIn | DaisoPlayIn, device_id: UUID) -> PlaySession:
+def play_to_domain(play: RepairmanPlayIn | MartPlayIn | FruitstorePlayIn, device_id: UUID) -> PlaySession:
     return PlaySession(
         play.session_id,
         device_id,
@@ -235,25 +222,8 @@ class FruitstoreStuckOut(BaseModel):
     error_types: list[ErrorTypeCountOut]
 
 
-class PropertyCountOut(BaseModel):
-    property: str
-    count: int
-
-
-class WrongItemOut(BaseModel):
-    stage_key: str
-    item: str
-    count: int
-
-
-class DaisoStuckOut(BaseModel):
-    game: Literal['daiso']
-    missed_properties: list[PropertyCountOut]
-    wrong_items: list[WrongItemOut]
-
-
 StuckOut = Annotated[
-    RepairmanStuckOut | MartStuckOut | FruitstoreStuckOut | DaisoStuckOut,
+    RepairmanStuckOut | MartStuckOut | FruitstoreStuckOut,
     Field(discriminator='game')
 ]
 

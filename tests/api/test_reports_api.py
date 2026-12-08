@@ -18,7 +18,7 @@ async def test_overview_lists_all_games_for_new_device(client: AsyncClient, devi
 
     assert response.status_code == 200
     games = response.json()['games']
-    assert [game['game'] for game in games] == ['repairman', 'mart', 'fruitstore', 'daiso']
+    assert [game['game'] for game in games] == ['repairman', 'mart', 'fruitstore']
     assert all(game['played'] is False for game in games)
 
 
@@ -72,10 +72,6 @@ def other_game_play(game: str) -> dict[str, Any]:
                 'correct': True,
                 'detail': {'step': 'meaning', 'chosen': '우유', 'expected': '우유'}
             }
-        ]),
-        'daiso': ('squirrel_flower', [
-            {'problem_key': 'request', 'attempt_no': 1, 'correct': False, 'detail': {'item': 'sock'}},
-            {'problem_key': 'request', 'attempt_no': 2, 'correct': True, 'detail': {'item': 'bucket'}}
         ])
     }
     stage_key, attempts = plays[game]
@@ -91,7 +87,7 @@ def other_game_play(game: str) -> dict[str, Any]:
     }
 
 
-@pytest.mark.parametrize('game', ['repairman', 'mart', 'daiso'])
+@pytest.mark.parametrize('game', ['repairman', 'mart'])
 async def test_other_game_report_round_trips(client: AsyncClient, device_headers: dict[str, str], game: str):
     saved = await client.post('/plays', json=other_game_play(game), headers=device_headers)
 
