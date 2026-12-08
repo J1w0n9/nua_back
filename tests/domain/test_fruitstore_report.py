@@ -5,9 +5,9 @@ from factories import GENERATED_AT, attempt, play
 G = GameId.FRUITSTORE
 
 
-def order(no: int, correct: bool, ordered: dict[str, int], delivered: list[tuple[str, int]]) -> object:
+def order(customer: int, no: int, correct: bool, ordered: dict[str, int], delivered: list[tuple[str, int]]) -> object:
     return attempt(
-        'order',
+        f'customer-{customer}',
         no,
         correct,
         ordered=ordered,
@@ -23,24 +23,26 @@ LARGE = {'shell': 4, 'pufferfish': 3, 'clownfish': 3}
 def build():
     sessions = [
         play(G, '1', [
-            order(1, False, SMALL, [('shell', 3), ('pufferfish', 1), ('clownfish', 1)]),
-            order(2, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])
+            order(1, 1, False, SMALL, [('shell', 3), ('pufferfish', 1), ('clownfish', 1)]),
+            order(1, 2, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])
         ]),
         play(G, '2', [
-            order(1, False, MEDIUM, [('shell', 4), ('pufferfish', 2), ('clownfish', 2)]),
-            order(2, False, MEDIUM, [('shell', 6), ('pufferfish', 2), ('clownfish', 2)]),
-            order(3, True, MEDIUM, [('shell', 3), ('pufferfish', 2), ('clownfish', 2)])
+            order(1, 1, False, MEDIUM, [('shell', 4), ('pufferfish', 2), ('clownfish', 2)]),
+            order(1, 2, False, MEDIUM, [('shell', 6), ('pufferfish', 2), ('clownfish', 2)]),
+            order(1, 3, True, MEDIUM, [('shell', 3), ('pufferfish', 2), ('clownfish', 2)])
         ], start_minute=5),
-        play(G, '3', [order(1, True, LARGE, [('shell', 4), ('pufferfish', 3), ('clownfish', 3)])], start_minute=10)
+        play(G, '3', [order(1, 1, True, LARGE, [('shell', 4), ('pufferfish', 3), ('clownfish', 3)])], start_minute=10)
     ]
 
     return games.get_game_module('fruitstore').build_report(sessions, GENERATED_AT)
 
 
-def test_catalog_has_four_customers_on_one_ladder_step():
+def test_catalog_has_five_aquarium_stages_on_one_ladder_step():
     module = games.get_game_module('fruitstore')
 
-    assert [stage.key for stage in module.stages] == ['1', '2', '3', '4']
+    assert [stage.key for stage in module.stages] == ['1', '2', '3', '4', '5']
+    assert [stage.title for stage in module.stages] == ['1단계', '2단계', '3단계', '4단계', '5단계']
+    assert module.title == '꼬마 수족관'
     assert [level.key for level in module.levels] == ['bundle_add']
 
 
@@ -99,11 +101,11 @@ def stage_comment(sessions):
 
 
 def test_perfect_clear_then_failed_replay_does_not_crash():
-    perfect = play(G, '1', [order(1, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])])
+    perfect = play(G, '1', [order(1, 1, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])])
     failed = play(
         G,
         '1',
-        [order(1, False, SMALL, [('shell', 3), ('pufferfish', 1), ('clownfish', 1)])],
+        [order(1, 1, False, SMALL, [('shell', 3), ('pufferfish', 1), ('clownfish', 1)])],
         cleared=False,
         start_minute=5
     )
@@ -112,10 +114,35 @@ def test_perfect_clear_then_failed_replay_does_not_crash():
 
 
 def test_correct_attempt_without_a_wrong_one_gets_a_neutral_comment():
-    session = play(G, '1', [order(2, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])])
+    session = play(G, '1', [order(1, 2, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])])
 
     assert stage_comment([session]) == '다시 시도함'
 
 
 def test_cleared_stage_without_attempts_has_no_comment():
     assert stage_comment([play(G, '1', [])]) == ''
+
+
+def aquarium_stage(customers: int) -> list[object]:
+    # One session per customer; only the session that serves the third customer clears the stage.
+    return [
+        play(
+            G,
+            '1',
+            [order(customer, 1, True, SMALL, [('shell', 2), ('pufferfish', 1), ('clownfish', 1)])],
+            cleared=customer == 3,
+            start_minute=customer
+        )
+        for customer in range(1, customers + 1)
+    ]
+
+
+def test_stage_is_cleared_only_when_the_third_customer_is_served():
+    module = games.get_game_module('fruitstore')
+
+    partial = module.build_report(aquarium_stage(2), GENERATED_AT)
+    complete = module.build_report(aquarium_stage(3), GENERATED_AT)
+
+    assert partial.stages[0].result is reports.StageResult.IN_PROGRESS
+    assert complete.stages[0].result is reports.StageResult.CLEARED
+    assert (complete.summary.progress.cleared, complete.summary.progress.total) == (1, 5)

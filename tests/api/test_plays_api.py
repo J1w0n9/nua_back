@@ -14,7 +14,7 @@ def fruitstore_play(stage_key: str = '1') -> dict[str, Any]:
         'cleared': True,
         'attempts': [
             {
-                'problem_key': 'order',
+                'problem_key': 'customer-1',
                 'attempt_no': 1,
                 'correct': False,
                 'detail': {
@@ -23,7 +23,7 @@ def fruitstore_play(stage_key: str = '1') -> dict[str, Any]:
                 }
             },
             {
-                'problem_key': 'order',
+                'problem_key': 'customer-1',
                 'attempt_no': 2,
                 'correct': True,
                 'detail': {

@@ -112,9 +112,9 @@ def _error_bucket(attempt: Attempt) -> str | None:
 
 class FruitstoreModule(GameModule):
     game = GameId.FRUITSTORE
-    title = '주문서'
+    title = '꼬마 수족관'
     ability = Ability.MATH
-    stages = [StageDefinition(str(order), f'손님 {order}', BUNDLE_ADD.key, order) for order in range(1, 5)]
+    stages = [StageDefinition(str(order), f'{order}단계', BUNDLE_ADD.key, order) for order in range(1, 6)]
     levels = [BUNDLE_ADD]
 
     def build_stuck(self, by_stage: dict[str, list[PlaySession]]) -> FruitstoreStuck:
